@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${formTitle})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navigation}"></nav>
+
+<main class="page-shell narrow-shell">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <section class="panel form-panel">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Catalog maintenance</p>
+                <h1 th:text="${formTitle}">Add Book</h1>
+            </div>
+            <a class="ghost-button link-style" th:href="@{/books}">Back to Books</a>
+        </div>
+
+        <form class="stack-form" th:action="@{/books/save}" th:object="${book}" method="post">
+            <input th:field="*{id}" type="hidden">
+
+            <label for="title">Title</label>
+            <input id="title" th:field="*{title}" type="text" placeholder="Enter book title">
+            <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+
+            <label for="isbn">ISBN</label>
+            <input id="isbn" th:field="*{isbn}" type="text" placeholder="Enter ISBN">
+            <p class="field-error" th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}"></p>
+
+            <label for="genre">Genre</label>
+            <input id="genre" th:field="*{genre}" type="text" placeholder="Enter genre">
+            <p class="field-error" th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}"></p>
+
+            <label for="totalCopies">Total Copies</label>
+            <input id="totalCopies" th:field="*{totalCopies}" min="1" type="number">
+            <p class="field-error" th:if="${#fields.hasErrors('totalCopies')}" th:errors="*{totalCopies}"></p>
+
+            <label for="author">Author</label>
+            <select id="author" th:field="*{author.id}">
+                <option value="">Select an author</option>
+                <option th:each="author : ${authors}" th:value="${author.id}" th:text="${author.name}"></option>
+            </select>
+            <p class="field-error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></p>
+
+            <div class="form-actions">
+                <button class="primary-button" type="submit">Save Book</button>
+                <a class="ghost-button link-style" th:href="@{/books}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

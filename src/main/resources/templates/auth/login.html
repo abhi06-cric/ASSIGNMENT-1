@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<body class="login-page">
+<main class="login-shell">
+    <section class="login-panel">
+        <div class="login-copy">
+            <p class="eyebrow">Library Management System</p>
+            <h1>Role-based access for catalog, members, and issue tracking.</h1>
+            <p class="subtle-copy">
+                This application uses Spring Boot MVC, JPA, Thymeleaf, and Spring Security.
+            </p>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <form class="auth-form" th:action="@{/login}" method="post">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" placeholder="Enter username" required>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="Enter password" required>
+
+            <button class="primary-button" type="submit">Sign In</button>
+        </form>
+
+        <div class="credential-card">
+            <h2>Sample Credentials</h2>
+            <table class="data-table compact-table">
+                <thead>
+                <tr>
+                    <th>Role</th>
+                    <th>Username</th>
+                    <th>Password</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>Admin</td>
+                    <td>admin</td>
+                    <td>admin123</td>
+                </tr>
+                <tr>
+                    <td>Librarian</td>
+                    <td>librarian</td>
+                    <td>lib123</td>
+                </tr>
+                <tr>
+                    <td>Member</td>
+                    <td>member</td>
+                    <td>member123</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

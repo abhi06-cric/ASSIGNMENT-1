@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${formTitle})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navigation}"></nav>
+
+<main class="page-shell narrow-shell">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <section class="panel form-panel">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Author maintenance</p>
+                <h1 th:text="${formTitle}">Add Author</h1>
+            </div>
+            <a class="ghost-button link-style" th:href="@{/authors}">Back to Authors</a>
+        </div>
+
+        <form class="stack-form" th:action="@{/authors/save}" th:object="${author}" method="post">
+            <input th:field="*{id}" type="hidden">
+
+            <label for="name">Author Name</label>
+            <input id="name" th:field="*{name}" type="text" placeholder="Enter author name">
+            <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+
+            <label for="biography">Biography</label>
+            <textarea id="biography" th:field="*{biography}" rows="6" placeholder="Write a short biography"></textarea>
+
+            <div class="form-actions">
+                <button class="primary-button" type="submit">Save Author</button>
+                <a class="ghost-button link-style" th:href="@{/authors}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

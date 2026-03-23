@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navigation}"></nav>
+
+<main class="page-shell">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <section class="hero-panel">
+        <div>
+            <p class="eyebrow">Welcome back</p>
+            <h1 th:text="'Hello, ' + ${currentUser.fullName} + '.'">Hello.</h1>
+            <p class="subtle-copy" sec:authorize="hasAnyRole('ADMIN','LIBRARIAN')">
+                Manage authors, books, and circulation from a single server-rendered workspace.
+            </p>
+            <p class="subtle-copy" sec:authorize="hasRole('MEMBER')">
+                Browse the catalog and keep track of your currently issued books.
+            </p>
+        </div>
+        <div class="role-chip-list">
+            <span class="status-badge neutral" th:each="role : ${currentUser.roles}" th:text="${role.name}">ROLE_MEMBER</span>
+        </div>
+    </section>
+
+    <section class="stats-grid" sec:authorize="hasAnyRole('ADMIN','LIBRARIAN')">
+        <article class="stat-card">
+            <span class="stat-label">Books</span>
+            <strong th:text="${bookCount}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">Authors</span>
+            <strong th:text="${authorCount}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">Members</span>
+            <strong th:text="${memberCount}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span class="stat-label">Active Issues</span>
+            <strong th:text="${activeIssueCount}">0</strong>
+        </article>
+    </section>
+
+    <section class="panel" sec:authorize="hasAnyRole('ADMIN','LIBRARIAN')">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Current circulation</p>
+                <h2>Active issue records</h2>
+            </div>
+            <a class="primary-button inline-action" th:href="@{/issues}">Open Issue Desk</a>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(activeIssues)}">
+                    <td colspan="5">No active issues at the moment.</td>
+                </tr>
+                <tr th:each="issue : ${activeIssues}">
+                    <td th:text="${issue.user.fullName}">Member</td>
+                    <td th:text="${issue.book.title}">Book</td>
+                    <td th:text="${#temporals.format(issue.issueDate, 'dd MMM yyyy')}">23 Mar 2026</td>
+                    <td th:text="${#temporals.format(issue.dueDate, 'dd MMM yyyy')}">06 Apr 2026</td>
+                    <td>
+                        <span class="status-badge danger" th:if="${issue.overdue}">Overdue</span>
+                        <span class="status-badge warning" th:if="${!issue.overdue}" th:text="${issue.status}">ISSUED</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel" sec:authorize="hasRole('MEMBER')">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Member view</p>
+                <h2>My issued books</h2>
+            </div>
+            <a class="ghost-button link-style" th:href="@{/books}">Browse Catalog</a>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(myIssues)}">
+                    <td colspan="5">No issue history available for this member.</td>
+                </tr>
+                <tr th:each="issue : ${myIssues}">
+                    <td th:text="${issue.book.title}">Book</td>
+                    <td th:text="${#temporals.format(issue.issueDate, 'dd MMM yyyy')}">23 Mar 2026</td>
+                    <td th:text="${#temporals.format(issue.dueDate, 'dd MMM yyyy')}">06 Apr 2026</td>
+                    <td th:text="${issue.returnDate != null ? #temporals.format(issue.returnDate, 'dd MMM yyyy') : '-'}">-</td>
+                    <td>
+                        <span class="status-badge danger" th:if="${issue.overdue}">Overdue</span>
+                        <span class="status-badge success" th:if="${issue.status.name() == 'RETURNED'}">RETURNED</span>
+                        <span class="status-badge warning" th:if="${issue.status.name() == 'ISSUED' and !issue.overdue}">ISSUED</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

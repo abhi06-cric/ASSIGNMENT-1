@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Issue Desk')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navigation}"></nav>
+
+<main class="page-shell">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <section class="section-heading">
+        <div>
+            <p class="eyebrow">Circulation</p>
+            <h1>Issue and return books</h1>
+        </div>
+    </section>
+
+    <section class="panel form-panel">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">New issue</p>
+                <h2>Create an issue record</h2>
+            </div>
+        </div>
+
+        <form class="grid-form" th:action="@{/issues/issue}" method="post">
+            <div>
+                <label for="userId">Member</label>
+                <select id="userId" name="userId" required>
+                    <option value="">Select member</option>
+                    <option th:each="member : ${members}" th:value="${member.id}" th:text="${member.fullName + ' (' + member.username + ')'}"></option>
+                </select>
+            </div>
+
+            <div>
+                <label for="bookId">Book</label>
+                <select id="bookId" name="bookId" required>
+                    <option value="">Select book</option>
+                    <option th:each="book : ${books}" th:value="${book.id}" th:text="${book.title + ' - ' + book.availableCopies + ' available'}"></option>
+                </select>
+            </div>
+
+            <div>
+                <label for="dueDate">Due Date</label>
+                <input id="dueDate" name="dueDate" type="date" th:value="${defaultDueDate}" required>
+            </div>
+
+            <div class="grid-action">
+                <button class="primary-button" type="submit">Issue Book</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">Open records</p>
+                <h2>Active issues</h2>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(activeIssues)}">
+                    <td colspan="6">No active issue records.</td>
+                </tr>
+                <tr th:each="issue : ${activeIssues}">
+                    <td th:text="${issue.user.fullName}">Member</td>
+                    <td th:text="${issue.book.title}">Book</td>
+                    <td th:text="${#temporals.format(issue.issueDate, 'dd MMM yyyy')}">23 Mar 2026</td>
+                    <td th:text="${#temporals.format(issue.dueDate, 'dd MMM yyyy')}">06 Apr 2026</td>
+                    <td>
+                        <span class="status-badge danger" th:if="${issue.overdue}">Overdue</span>
+                        <span class="status-badge warning" th:if="${!issue.overdue}" th:text="${issue.status}">ISSUED</span>
+                    </td>
+                    <td>
+                        <a class="primary-button small-button"
+                           th:href="@{/issues/return/{id}(id=${issue.id})}"
+                           onclick="return confirm('Mark this book as returned?');">Return</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">History</p>
+                <h2>All issue records</h2>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Issued</th>
+                    <th>Due</th>
+                    <th>Returned</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(issues)}">
+                    <td colspan="6">No issue history found.</td>
+                </tr>
+                <tr th:each="issue : ${issues}">
+                    <td th:text="${issue.user.fullName}">Member</td>
+                    <td th:text="${issue.book.title}">Book</td>
+                    <td th:text="${#temporals.format(issue.issueDate, 'dd MMM yyyy')}">23 Mar 2026</td>
+                    <td th:text="${#temporals.format(issue.dueDate, 'dd MMM yyyy')}">06 Apr 2026</td>
+                    <td th:text="${issue.returnDate != null ? #temporals.format(issue.returnDate, 'dd MMM yyyy') : '-'}">-</td>
+                    <td>
+                        <span class="status-badge success" th:if="${issue.status.name() == 'RETURNED'}">RETURNED</span>
+                        <span class="status-badge warning" th:if="${issue.status.name() == 'ISSUED' and !issue.overdue}">ISSUED</span>
+                        <span class="status-badge danger" th:if="${issue.overdue}">Overdue</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

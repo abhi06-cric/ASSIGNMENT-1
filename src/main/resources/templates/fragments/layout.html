@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Library Management System</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:fragment="navigation" class="topbar">
+    <a class="brand" th:href="@{/dashboard}">LibraryMS</a>
+    <div class="topbar-links">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/books}">Books</a>
+        <a th:href="@{/authors}">Authors</a>
+        <a sec:authorize="hasAnyRole('ADMIN','LIBRARIAN')" th:href="@{/issues}">Issue Desk</a>
+    </div>
+    <div class="topbar-user" sec:authorize="isAuthenticated()">
+        <span>Signed in as <strong sec:authentication="name">user</strong></span>
+        <form th:action="@{/logout}" method="post">
+            <button class="ghost-button" type="submit">Logout</button>
+        </form>
+    </div>
+</nav>
+
+<div th:fragment="alerts" class="alerts">
+    <p class="alert success" th:if="${successMessage}" th:text="${successMessage}"></p>
+    <p class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+    <p class="alert success" th:if="${param.logout}">You have been logged out.</p>
+    <p class="alert error" th:if="${param.error}">Invalid username or password.</p>
+</div>
+</body>
+</html>
